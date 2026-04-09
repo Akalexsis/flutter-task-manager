@@ -39,7 +39,7 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  String title;
+  late String title;
 
   @override
   void initState() {
@@ -56,7 +56,7 @@ class _MyHomePageState extends State<MyHomePage> {
       body: Center(
         child: Column(
           children: [
-             Text( ),
+             Text('page'),
           ],
         ),
       ),
