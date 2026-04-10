@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../firebase_options.dart';
 import '../service/taskService.dart';
 import '../model/taskModel.dart';
+import './addTasks.dart';
 
 
 class ViewTasksPage extends StatefulWidget {
@@ -78,6 +79,17 @@ class _ViewTasksPageState extends State<ViewTasksPage> {
                         ),
                         );
                     }
+                );
+            }
+        ),
+        floatingActionButton: FloatingActionButton(
+            child: Icon(Icons.add),
+            onPressed: () {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => AddTasksPage(),
+                    ),
                 );
             }
         ),

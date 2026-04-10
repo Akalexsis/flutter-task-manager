@@ -45,6 +45,8 @@ class _AddTasksPageState extends State<AddTasksPage> {
             );
             _taskController.clear();
         });
+
+        Navigator.pop(context);
     }
 
     @override
