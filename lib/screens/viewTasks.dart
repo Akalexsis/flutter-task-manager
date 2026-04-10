@@ -7,46 +7,23 @@ import '../service/taskService.dart';
 import '../model/taskModel.dart';
 
 
-class TasksPage extends StatefulWidget {
-  const TasksPage({super.key});
+class ViewTasksPage extends StatefulWidget {
+  const ViewTasksPage({super.key});
 
   @override
-  State<TasksPage> createState() => _TasksPageState();
+  State<ViewTasksPage> createState() => _ViewTasksPageState();
 }
 
-class _TasksPageState extends State<TasksPage> {
+class _ViewTasksPageState extends State<ViewTasksPage> {
     // establish connection with task service
     final TaskService _taskService = TaskService();
 
-    final TextEditingController _taskController = TextEditingController();
-    List<Task> _tasks = [];
+    void toggleTask(Task task) {
 
-    String error = '';
-
-    @override
-    void dispose() {
-        _taskController.dispose(); 
-        super.dispose();
     }
 
-    // add new task
-    void _addTask() {
-        // remove whitespace
-        final title = _taskController.text.trim();
+    void deleteTask(String? id) {
 
-        if (title.isEmpty) setState(() { error = 'Please enter a title for your note'; });
-
-        // if form is good, submit
-        setState(() {
-            _taskService.addTask(
-                Task(
-                    id: DateTime.now().millisecondsSinceEpoch.toString(),
-                    title: title,
-                    createdAt: DateTime.now(),
-                )
-            );
-            _taskController.clear();
-        });
     }
 
     @override
@@ -56,44 +33,54 @@ class _TasksPageState extends State<TasksPage> {
             title: const Text('Task Manager', style: TextStyle( color: Colors.white )),
             backgroundColor: Colors.deepPurple,
         ),
-        body: Column(
-            children: [
-            // ── Input row ──────────────────────────────────────────
-            Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                    children: [
-                        Expanded(child: 
-                            TextField(
-                                controller: _taskController,
-                                decoration: const InputDecoration(
-                                    hintText: 'New task name...',
-                                    border: OutlineInputBorder(),
-                                    prefix: Icon(Icons.email_rounded),
-                                ),
-                            )
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton(
-                            onPressed: () { _addTask(); }, 
-                            style: ElevatedButton.styleFrom( backgroundColor: Colors.deepPurple ),
-                            child: const Text('Add', style: TextStyle( fontSize: 18, color: Colors.white ))
-                        ),
-                    ]
-                ),
-            ),
+        body: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance.collection('tasks').orderBy('createdAt').snapshots(),
+            builder: (context, snapshot) {
+                // State 1: Still connecting to Firestore
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                }
+                // State 2: Stream returned an error
+                if (snapshot.hasError) {
+                    return Center(child: Text('Error: ${snapshot.error}'));
+                }
+                // State 3: Data arrived
+                final docs = snapshot.data?.docs ?? [];
+                
+                // State 4: Collection is empty
+                if (docs.isEmpty) {
+                    return const Center(child: Text('No tasks yet. Add one above!'));
+                }
 
-            // render all tasks
-            Expanded(
-                child: ListView.builder(
-                itemCount: _tasks.length,
-                itemBuilder: (context, index) => ListTile(
-                    title: Text(_tasks[index].title),
-                ),
-                ),
-            ),
-            ],
-            ),
-        );
-    }
+                // return list of items if everything goes correctly
+                return ListView.builder(
+                    itemCount: docs.length,
+                    itemBuilder: (context, index) {
+                    
+                    // convert returned task to object flutter can use
+                    final task = Task.fromMap(
+                        docs[index].id,
+                        docs[index].data() as Map<String, dynamic>,
+                    );
+
+                    return ListTile(
+                        title: Text(
+                            task.title,
+                            style: TextStyle( decoration: task.isCompleted ? TextDecoration.lineThrough : null, ),
+                        ),
+                        leading: Checkbox(
+                            value: task.isCompleted,
+                            onChanged: (_) => toggleTask(task),
+                        ),
+                        trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => deleteTask(task.id),
+                        ),
+                        );
+                    }
+                );
+            }
+        ),
+    );
+}
 }

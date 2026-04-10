@@ -12,6 +12,7 @@ class TaskService{
         await _tasks.add(task.toMap());
     }
 
+
     Stream<QuerySnapshot> getTasks() {
     //   return _tasks.snapshots().map(
     //     (snap) => snap.docs.map((d) => Item.fromMap(d.id, d.data())).toList(),
@@ -19,6 +20,7 @@ class TaskService{
 
         return _tasks.snapshots();
     }
+
 
     Future<void> deleteItem(String taskId) async {
         await _tasks.doc(taskId).delete();
