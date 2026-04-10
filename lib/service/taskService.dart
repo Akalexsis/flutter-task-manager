@@ -8,7 +8,7 @@ class TaskService{
     final CollectionReference _tasks = FirebaseFirestore.instance.collection('tasks');
 
     // structure Task object and pass to database
-    Future<void> addItem(Task task) async {
+    Future<void> addTask(Task task) async {
         await _tasks.add(task.toMap());
     }
 
