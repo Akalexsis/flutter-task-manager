@@ -24,8 +24,11 @@ class _ViewTasksPageState extends State<ViewTasksPage> {
         _taskService.updateTask(updatedTask);
     }
 
-    void deleteTask(String? id) {
+    void deleteTask(Task task) {
+        String name = task.title;
+        _taskService.deleteTask(task.id);
 
+        ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text("Deleted task ${name}") ), );
     }
 
     @override
@@ -76,7 +79,7 @@ class _ViewTasksPageState extends State<ViewTasksPage> {
                         ),
                         trailing: IconButton(
                             icon: const Icon(Icons.delete_outline),
-                            onPressed: () => deleteTask(task.id),
+                            onPressed: () => deleteTask(task),
                         ),
                         );
                     }

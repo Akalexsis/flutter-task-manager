@@ -18,7 +18,7 @@ class TaskService{
     }
 
     // Permanently delete a task
-    Future<void> deleteTask(String taskId) async {
+    Future<void> deleteTask(String? taskId) async {
         await _tasks.doc(taskId).delete();
     }
 }
