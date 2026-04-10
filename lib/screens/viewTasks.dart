@@ -20,7 +20,8 @@ class _ViewTasksPageState extends State<ViewTasksPage> {
     final TaskService _taskService = TaskService();
 
     void toggleTask(Task task) {
-
+        Task updatedTask = task.copyWith( isCompleted: !task.isCompleted);
+        _taskService.updateTask(updatedTask);
     }
 
     void deleteTask(String? id) {
