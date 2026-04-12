@@ -6,6 +6,7 @@ import '../firebase_options.dart';
 import '../service/taskService.dart';
 import '../model/taskModel.dart';
 import './addTasks.dart';
+import './listSubtasks.dart';
 
 
 class ViewTasksPage extends StatefulWidget {
@@ -19,8 +20,17 @@ class _ViewTasksPageState extends State<ViewTasksPage> {
     // establish connection with task service
     final TaskService _taskService = TaskService();
 
-    void toggleTask(Task task) {
-        Task updatedTask = task.copyWith( isCompleted: !task.isCompleted);
+    // update tasks by passing an action (toggle, update subtask, ...)
+    void toggleTask(Task task, String action) {
+        late Task updatedTask;
+
+        // only change specified parameters
+        switch (action) {
+            case "isCompleted":
+                updatedTask = task.copyWith( isCompleted: !task.isCompleted );
+                break;
+        }
+
         _taskService.updateTask(updatedTask);
     }
 
@@ -68,20 +78,30 @@ class _ViewTasksPageState extends State<ViewTasksPage> {
                         docs[index].data() as Map<String, dynamic>,
                     );
 
-                    return ListTile(
-                        title: Text(
-                            task.title,
-                            style: TextStyle( decoration: task.isCompleted ? TextDecoration.lineThrough : null, ),
-                        ),
-                        leading: Checkbox(
-                            value: task.isCompleted,
-                            onChanged: (_) => toggleTask(task),
-                        ),
-                        trailing: IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => deleteTask(task),
-                        ),
-                        );
+                    return Column(
+                        children: [
+                            ListTile(
+                            title: Text(
+                                task.title,
+                                style: TextStyle( decoration: task.isCompleted ? TextDecoration.lineThrough : null, ),
+                            ),
+                            leading: Checkbox(
+                                value: task.isCompleted,
+                                onChanged: (_) => toggleTask(task, "isCompleted"),
+                            ),
+                            trailing: IconButton(
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: () => deleteTask(task),
+                            ),
+
+                            ),
+                            
+                            (task.subtasks.length == 0) ? Text("No subtasks") : Text("")
+                        ]
+                    );
+
+                        
+                    
                     }
                 );
             }
